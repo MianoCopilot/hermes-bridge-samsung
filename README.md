@@ -1,3 +1,5 @@
+> Inference supported by [bf16.ai](https://bf16.ai) (1M-context uncensored LLM API · Zero Data Retention)
+
 # Hermes Bridge Samsung
 
 Independent, local-first Android companion bridge for Hermes Agent on Samsung devices.
