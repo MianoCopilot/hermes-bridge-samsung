@@ -2,9 +2,15 @@
 
 # Hermes Bridge Samsung
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python tests](https://github.com/MianoCopilot/hermes-bridge-samsung/actions/workflows/python-tests.yml/badge.svg)](https://github.com/MianoCopilot/hermes-bridge-samsung/actions/workflows/python-tests.yml)
+
 Independent, local-first Android companion bridge for Hermes Agent on Samsung devices.
 
 **Status: v0.1.0 early MVP scaffold.** This repository contains a native Android loopback HTTP server, bearer-token authentication, read-only device/battery endpoints, a Python client/CLI, a Hermes skill, and documentation. Shizuku privileged actions, Termux:API audio, notifications, and WebSocket events are roadmap items, not implemented features.
+
+## Project website
+
+Project homepage source: [`site/index.html`](site/index.html). Enable GitHub Pages in **Settings → Pages → Build and deployment → Source: GitHub Actions** to publish it. The live URL will be `https://mianocopilot.github.io/hermes-bridge-samsung/` after the first successful deployment.
 
 ## Goals
 
@@ -114,6 +120,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [docs/AR
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE).
 
 Hermes Bridge Samsung is independent and is not affiliated with Samsung, Nous Research, Hermes Agent, Shizuku, or Termux.
