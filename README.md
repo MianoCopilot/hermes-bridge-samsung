@@ -2,6 +2,8 @@
 
 # Hermes Bridge Samsung
 
+**S23 Live alpha development branch.** See [S23 Live implementation, build, and on-device test plan](docs/S23-LIVE.md). Local port 8767, independent test app. The original read-only MVP details below describe main.
+
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE) [![Python tests](https://github.com/MianoCopilot/hermes-bridge-samsung/actions/workflows/python-tests.yml/badge.svg)](https://github.com/MianoCopilot/hermes-bridge-samsung/actions/workflows/python-tests.yml)
 
 Independent, local-first Android companion bridge for Hermes Agent on Samsung devices.
