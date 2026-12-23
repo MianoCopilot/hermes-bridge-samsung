@@ -1,0 +1,56 @@
+name: JomW Bridge update
+on:
+  push:
+    branches: [s23-jomw-update]
+    paths: ['jomw-update/**', '.github/workflows/jomw-update.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: JomW/hermes-android-for-samsung
+          ref: a8de493e1437216178609d78224d1bde5563fecf
+          path: upstream
+          persist-credentials: false
+      - name: Apply source changes to original Samsung release
+        run: |
+          git -C upstream apply --check ../jomw-update/jomw-0.5.6-to-0.5.7-live.patch
+          git -C upstream apply ../jomw-update/jomw-0.5.6-to-0.5.7-live.patch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Test plugin and relay
+        working-directory: upstream
+        run: |
+          python -m pip install -r requirements.txt pytest pytest-mock responses
+          python -m pytest -q tests
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and compile unsigned release
+        working-directory: upstream/hermes-android-bridge
+        run: |
+          ./gradlew --no-daemon --max-workers=3 :app:testReleaseUnitTest :app:assembleRelease
+          mkdir -p ../../output
+          cp app/build/outputs/apk/release/hermes-android-0.5.7-live.1.apk ../../output/hermes-android-0.5.7-live.1-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 ../../output/*.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging ../../output/*.apk | grep "^package: name='com.hermesandroid.bridge' versionCode='11'"
+          cd ../../output
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hermes-Bridge-JomW-unsigned
+          path: output/
+          if-no-files-found: error
