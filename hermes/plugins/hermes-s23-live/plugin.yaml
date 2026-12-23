@@ -1,0 +1,5 @@
+name: hermes-s23-live
+version: "0.2.0"
+description: "Opt-in live Samsung Android screen observation and verified navigation over authenticated localhost"
+author: MianoCopilot
+requires_env: []

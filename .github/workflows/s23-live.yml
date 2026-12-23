@@ -1,0 +1,65 @@
+name: S23 Live alpha
+on:
+  push:
+    branches: [s23-live]
+  pull_request:
+    branches: [main]
+    paths: ['android/**', 'client/**', 'hermes/plugins/hermes-s23-live/**', '.github/workflows/s23-live.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.version }}
+      - name: Python diagnostics
+        run: python -VV
+      - run: python -m pip install pytest
+      - name: Verify the embedded client is identical
+        run: cmp client/src/hermes_bridge/live.py hermes/plugins/hermes-s23-live/live.py
+      - name: Test clients and tool registration
+        env:
+          PYTHONPATH: client/src
+        run: python -m pytest -q client/tests
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          gradle -p android --no-daemon --stacktrace --console=plain :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee gradle-build.log
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-diagnostics
+          path: gradle-build.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hermes-s23-live-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
